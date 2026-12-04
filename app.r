@@ -124,7 +124,7 @@ server <- function(input, output, session) {
       # Add legend
       addLegend(
         pal = pal,
-        values = ~selected_metric,
+        values = ~selected_metric %>% na.omit(),
         opacity = 0.7,
         title = input$metric,
         position = "bottomright"
@@ -141,17 +141,23 @@ server <- function(input, output, session) {
       select(OCC_CODE) %>%
       unique() %>%
       substr(1, 3)
-
-  output$chart <- renderPlotly({
-    #plotly_empty() %>%
-      r_shiny_bls_data_plot <-
+    
+    r_shiny_bls_data_plot <-
       r_shiny_bls_data %>%
       st_drop_geometry() %>%
       filter(GEOID == clicked_polygon_geoid) %>%
       filter(OCC_GROUP == 'detailed') %>%
       filter(grepl(code, OCC_CODE))
-      
-    plot_ly(data = r_shiny_bls_data_plot, labels = ~OCC_TITLE, values = ~TOT_EMP, type = 'pie',
+    
+  output$chart <- renderPlotly({
+    plotly_empty()
+          
+    plot_ly(data = r_shiny_bls_data_plot, 
+            labels = ~OCC_TITLE,
+            values = ~TOT_EMP, 
+            hole=.4,
+            type = 'pie',
+            showlegend=FALSE,
             insidetextorientation = 'radial')
 
   })
