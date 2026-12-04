@@ -133,8 +133,8 @@ server <- function(input, output, session) {
   observeEvent(input$map_shape_click, {
     click <- input$map_shape_click
     clicked_polygon_geoid = click$id
-    print(clicked_polygon_geoid)
 
+    #find the occupation code
     code <- r_shiny_bls_data %>%
       st_drop_geometry() %>%
       filter(OCC_TITLE == input$metric) %>%
@@ -143,21 +143,13 @@ server <- function(input, output, session) {
       substr(1, 3)
 
   output$chart <- renderPlotly({
-    plotly_empty() %>%
-
+    #plotly_empty() %>%
       r_shiny_bls_data_plot <-
       r_shiny_bls_data %>%
       st_drop_geometry() %>%
       filter(GEOID == clicked_polygon_geoid) %>%
       filter(OCC_GROUP == 'detailed') %>%
-      filter(grepl(paste0(code, '-'), OCC_CODE))
-
-      r_shiny_bls_data_plot_TOP_10 <- head(r_shiny_bls_data_plot[order(r_shiny_bls_data_plot$TOT_EMP, decreasing = TRUE), ], 15)
-      r_shiny_bls_data_plot_BOTTOM <- tail(r_shiny_bls_data_plot[order(r_shiny_bls_data_plot$TOT_EMP, decreasing = TRUE), ], 8 )
-      
-      #duplicate a row, add sum as TOT_EMP
-      r_shiny_bls_data_plot_TOP_10 <- 
-        sum(as.numeric(r_shiny_bls_data_plot_BOTTOM$TOT_EMP))
+      filter(grepl(code, OCC_CODE))
       
     plot_ly(data = r_shiny_bls_data_plot, labels = ~OCC_TITLE, values = ~TOT_EMP, type = 'pie',
             insidetextorientation = 'radial')
