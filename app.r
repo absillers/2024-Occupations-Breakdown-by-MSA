@@ -155,6 +155,7 @@ server <- function(input, output, session) {
     plot_ly(data = r_shiny_bls_data_plot, 
             labels = ~OCC_TITLE,
             values = ~TOT_EMP, 
+            texttemplate='%{percent:.1%}',
             hole=.4,
             type = 'pie',
             showlegend=FALSE,
