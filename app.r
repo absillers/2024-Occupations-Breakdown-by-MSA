@@ -4,5 +4,171 @@ library(shiny)
 library(leaflet)
 library(dplyr)
 library(sf)
+library(bslib)
+library(shinyWidgets)
+library(plotly)
+
+
+r_shiny_bls_data <- readRDS("r_shiny_bls_data.rds")
+
+occupations_major <- unique(r_shiny_bls_data$OCC_TITLE[r_shiny_bls_data$OCC_GROUP == 'major'])
+
+
+# --- USER INTERFACE ---
+ui <- page_fluid(
+  titlePanel(
+    title = tags$span("Occupation by MSA", style = "font-family: 'Calibri', serif; font-size: 32px;")
+  ),
+  sidebarLayout(
+    sidebarPanel(
+      selectInput(
+        inputId = "metric",
+        label = "Select Occupation Group:",
+        choices = c(setNames(unlist(occupations_major), unlist(occupations_major)))
+      ),
+
+      verbatimTextOutput("result"),
+      verbatimTextOutput("click_info"),
+      width = 3),
+    
+    fluidRow(
+      column(width = 6, leafletOutput(outputId = "map")),
+      column(width = 6, plotlyOutput(outputId = "chart"))
+    ),
+  )
+)
+
+# --- SERVER LOGIC ---
+server <- function(input, output, session) {
+  
+  #base layer
+  base_map <- paste0(switch(
+    'CartoDB',
+    'CartoDB'="https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
+    'CartoDB.Positron'="https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png")
+    ,'?key=cb1_30r9_1_53870c6197c8ba2546c66893')
+  
+  #base map - what is rendered
+  output$map <- renderLeaflet({
+    leaflet(r_shiny_bls_data) %>%
+      addTiles(
+        urlTemplate = base_map,
+        attribution = paste(
+          '&copy; <a href="https://carto.com/attributions">CARTO</a>,',
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        )) %>%
+      setView(lng = -96, lat = 37.8, zoom = 4) # Centers over the US
+  })
+  
+  
+  #find occupation value
+  
+  observe({
+    selected_metric <- r_shiny_bls_data %>%
+      filter(OCC_TITLE == input$metric) %>%
+      st_drop_geometry() %>%
+      select(TOT_EMP) %>%
+      unlist() %>%
+      as.numeric()
+      
+      occupation <- input$metric
+      
+    #Define color palette
+    pal <- colorNumeric(
+      palette = "GnBu",
+      domain = selected_metric
+    )
+    
+    #Build interactive dynamic labels
+    labels <-
+      if (occupation == ''){
+        'LABELS'
+      } else {
+        sprintf(
+          "<strong>%s</strong><br/>%s: %s",
+          r_shiny_bls_data$AREA_TITLE[r_shiny_bls_data$OCC_TITLE == occupation],
+          occupation,
+          round(selected_metric, 2)) %>%
+          lapply(htmltools::HTML)}
+    
+    
+    #Update the existing map instance using proxy
+    leafletProxy("map",
+                 data =  r_shiny_bls_data %>%
+                   filter(OCC_TITLE == occupation)) %>%
+      clearShapes() %>%  # Clear older polygons before drawing new colors
+      clearControls() %>% # Clear older legends
+      addPolygons(
+        fillColor = ~pal(selected_metric),
+        weight = .5,
+        opacity = 1,
+        color = "gray",
+        dashArray = "",
+        fillOpacity = .8,
+        highlightOptions = highlightOptions(
+          weight = 1.3,
+          opacity = 1,
+          color = "gray",
+          dashArray = "",
+          fillOpacity = .8,
+          bringToFront = TRUE
+        ),
+        layerId = ~GEOID,
+        label = labels,
+        labelOptions = labelOptions(
+          style = list("font-weight" = "normal", padding = "3px 8px"),
+          textsize = "15px",
+          direction = "auto"
+        )
+      ) %>%
+      # Add legend
+      addLegend(
+        pal = pal,
+        values = ~selected_metric,
+        opacity = 0.7,
+        title = input$metric,
+        position = "bottomright"
+      )})
+  
+  observeEvent(input$map_shape_click, {
+    click <- input$map_shape_click
+    clicked_polygon_geoid = click$id
+    print(clicked_polygon_geoid)
+
+    code <- r_shiny_bls_data %>%
+      st_drop_geometry() %>%
+      filter(OCC_TITLE == input$metric) %>%
+      select(OCC_CODE) %>%
+      unique() %>%
+      substr(1, 3)
+
+  output$chart <- renderPlotly({
+    plotly_empty() %>%
+
+      r_shiny_bls_data_plot <-
+      r_shiny_bls_data %>%
+      st_drop_geometry() %>%
+      filter(GEOID == clicked_polygon_geoid) %>%
+      filter(OCC_GROUP == 'detailed') %>%
+      filter(grepl(paste0(code, '-'), OCC_CODE))
+
+      r_shiny_bls_data_plot_TOP_10 <- head(r_shiny_bls_data_plot[order(r_shiny_bls_data_plot$TOT_EMP, decreasing = TRUE), ], 15)
+      r_shiny_bls_data_plot_BOTTOM <- tail(r_shiny_bls_data_plot[order(r_shiny_bls_data_plot$TOT_EMP, decreasing = TRUE), ], 8 )
+      
+      #duplicate a row, add sum as TOT_EMP
+      r_shiny_bls_data_plot_TOP_10 <- 
+        sum(as.numeric(r_shiny_bls_data_plot_BOTTOM$TOT_EMP))
+      
+    plot_ly(data = r_shiny_bls_data_plot, labels = ~OCC_TITLE, values = ~TOT_EMP, type = 'pie',
+            insidetextorientation = 'radial')
+
+  })
+  })
+  }
+  
+
+shinyApp(ui = ui, server = server)
+
+
 
 
