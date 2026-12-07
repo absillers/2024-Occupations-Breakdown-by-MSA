@@ -22,8 +22,14 @@ ui <- page_fluid(
       color: black;
       opacity: 0.5;
     }
+    
+     #myPanel:hover {
+  opacity: 0.9;
+  transition-delay: 0;
+  }
   ")),
-  
+
+
   titlePanel(
     title = tags$span("Occupation by MSA", style = "font-family: 'Calibri', serif; font-size: 32px;")
   ),
