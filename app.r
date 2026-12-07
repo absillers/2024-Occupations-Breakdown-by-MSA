@@ -8,9 +8,7 @@ library(bslib)
 library(shinyWidgets)
 library(plotly)
 
-
 r_shiny_bls_data <- readRDS("r_shiny_bls_data.rds")
-
 occupations_major <- unique(r_shiny_bls_data$OCC_TITLE[r_shiny_bls_data$OCC_GROUP == 'major'])
 
 # --- USER INTERFACE ---
@@ -29,7 +27,6 @@ ui <- page_fluid(
   }
   ")),
 
-
   titlePanel(
     title = tags$span("Occupation by MSA", style = "font-family: 'Calibri', serif; font-size: 32px;")
   ),
@@ -39,7 +36,7 @@ ui <- page_fluid(
     fluidRow(
       tags$style(type = "text/css", "#map {height: calc(100vh - 80px) !important;}"),
       style = "margin-left: 0; margin-right: 0;",
-      column(width=12, height="calc(100vh - 50px)", style = "padding-left: 0; padding-right: 0;",
+      column(width=12, style = "padding-left: 0; padding-right: 0;",
       leafletOutput(outputId = "map")),
     ),
     
@@ -62,19 +59,6 @@ ui <- page_fluid(
       plotlyOutput(outputId = "chart", height = "250px"),
       verbatimTextOutput("result"),
       verbatimTextOutput("click_info")),
-  
-  # sidebarLayout(
-  #   sidebarPanel(
-  #     selectInput(
-  #       inputId = "metric",
-  #       label = "Select Occupation Group:",
-  #       choices = c(setNames(unlist(occupations_major), unlist(occupations_major)))
-  #     ),
-  #     plotlyOutput(outputId = "chart", height = "250px"),
-  #     verbatimTextOutput("result"),
-  #     verbatimTextOutput("click_info"),
-  #     width = 3),
-
   )
 )
 
@@ -101,6 +85,25 @@ server <- function(input, output, session) {
       setView(lng = -96, lat = 37.8, zoom = 4) # Centers over the US
   })
   
+  #default plotly
+  r_shiny_bls_data_plot <-
+    r_shiny_bls_data %>%
+    st_drop_geometry() %>%
+    filter(GEOID == '35620') %>%
+    filter(OCC_GROUP == 'detailed') %>%
+    filter(grepl('11-', OCC_CODE))
+  
+  output$chart <- renderPlotly({
+    plot_ly(data = r_shiny_bls_data_plot, 
+          labels = ~OCC_TITLE,
+          values = ~TOT_EMP, 
+          texttemplate='%{percent:.1%}',
+          hole=.4,
+          type = 'pie',
+          textposition='inside',
+          showlegend=FALSE,
+          insidetextorientation = 'radial')
+    })
   
   #find occupation value
   
@@ -162,7 +165,6 @@ server <- function(input, output, session) {
           direction = "auto"
         )
       ) %>%
-      # Add legend
       addLegend(
         pal = pal,
         values = ~selected_metric %>% na.omit(),
@@ -191,8 +193,9 @@ server <- function(input, output, session) {
       filter(grepl(code, OCC_CODE))
     
   output$chart <- renderPlotly({
+    
     plotly_empty()
-          
+    
     plot_ly(data = r_shiny_bls_data_plot, 
             labels = ~OCC_TITLE,
             values = ~TOT_EMP, 
