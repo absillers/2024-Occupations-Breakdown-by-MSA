@@ -16,16 +16,31 @@ occupations_major <- unique(r_shiny_bls_data$OCC_TITLE[r_shiny_bls_data$OCC_GROU
 # --- USER INTERFACE ---
 ui <- page_fluid(
   
+  tags$style(HTML("
+    #myPanel {
+      background-color: white;
+      color: black;
+      opacity: 0.5;
+    }
+  ")),
+  
   titlePanel(
     title = tags$span("Occupation by MSA", style = "font-family: 'Calibri', serif; font-size: 32px;")
   ),
   
   sidebarLayout(
+    
     fluidRow(
-      column(width = 10, leafletOutput(outputId = "map")),
+      style = "margin-left: 0; margin-right: 0;",
+      column(width = 12, style = "padding-left: 0; padding-right: 0;",
+      leafletOutput(outputId = "map")),
     ),
     
     absolutePanel(
+      
+      id = "myPanel",
+      class = "panel panel-default",
+      #tags$h4("title"),
       
       fixed = TRUE,
       draggable = TRUE, top = 60, left = "auto", right = 20, bottom = "auto",
