@@ -37,8 +37,9 @@ ui <- page_fluid(
   sidebarLayout(
     
     fluidRow(
+      tags$style(type = "text/css", "#map {height: calc(100vh - 80px) !important;}"),
       style = "margin-left: 0; margin-right: 0;",
-      column(width = 12, style = "padding-left: 0; padding-right: 0;",
+      column(width=12, height="calc(100vh - 50px)", style = "padding-left: 0; padding-right: 0;",
       leafletOutput(outputId = "map")),
     ),
     
@@ -49,7 +50,7 @@ ui <- page_fluid(
       #tags$h4("title"),
       
       fixed = TRUE,
-      draggable = TRUE, top = 60, left = "auto", right = 20, bottom = "auto",
+      draggable = TRUE, top = 60, left = 20, right = 'auto', bottom = "auto",
       width = 330, height = "auto",
       
       selectInput(
@@ -89,6 +90,7 @@ server <- function(input, output, session) {
   
   #base map - what is rendered
   output$map <- renderLeaflet({
+    
     leaflet(r_shiny_bls_data) %>%
       addTiles(
         urlTemplate = base_map,
