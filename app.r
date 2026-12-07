@@ -13,28 +13,46 @@ r_shiny_bls_data <- readRDS("r_shiny_bls_data.rds")
 
 occupations_major <- unique(r_shiny_bls_data$OCC_TITLE[r_shiny_bls_data$OCC_GROUP == 'major'])
 
-
 # --- USER INTERFACE ---
 ui <- page_fluid(
+  
   titlePanel(
     title = tags$span("Occupation by MSA", style = "font-family: 'Calibri', serif; font-size: 32px;")
   ),
+  
   sidebarLayout(
-    sidebarPanel(
+    fluidRow(
+      column(width = 10, leafletOutput(outputId = "map")),
+    ),
+    
+    absolutePanel(
+      
+      fixed = TRUE,
+      draggable = TRUE, top = 60, left = "auto", right = 20, bottom = "auto",
+      width = 330, height = "auto",
+      
       selectInput(
         inputId = "metric",
         label = "Select Occupation Group:",
         choices = c(setNames(unlist(occupations_major), unlist(occupations_major)))
       ),
-
+      
+      plotlyOutput(outputId = "chart", height = "250px"),
       verbatimTextOutput("result"),
-      verbatimTextOutput("click_info"),
-      width = 3),
-    
-    fluidRow(
-      column(width = 6, leafletOutput(outputId = "map")),
-      column(width = 6, plotlyOutput(outputId = "chart"))
-    ),
+      verbatimTextOutput("click_info")),
+  
+  # sidebarLayout(
+  #   sidebarPanel(
+  #     selectInput(
+  #       inputId = "metric",
+  #       label = "Select Occupation Group:",
+  #       choices = c(setNames(unlist(occupations_major), unlist(occupations_major)))
+  #     ),
+  #     plotlyOutput(outputId = "chart", height = "250px"),
+  #     verbatimTextOutput("result"),
+  #     verbatimTextOutput("click_info"),
+  #     width = 3),
+
   )
 )
 
@@ -158,6 +176,7 @@ server <- function(input, output, session) {
             texttemplate='%{percent:.1%}',
             hole=.4,
             type = 'pie',
+            textposition='inside',
             showlegend=FALSE,
             insidetextorientation = 'radial')
 
