@@ -55,8 +55,8 @@ ui <- page_fluid(
         choices = c(setNames(unlist(occupations_major), unlist(occupations_major)))
       ),
       
-      tags$h4(textOutput("dynamic_h4")),
-      #tags$h4("title"),
+      tags$h5(textOutput("dynamic_h4")),
+      #tags$h5("title"),
       #tags$h4(id = "subheading", style = "margin: 5px 0 0 0; font-size: 1em; color: #555;"),
       
       plotlyOutput(outputId = "chart", height = "250px"),
@@ -194,17 +194,10 @@ server <- function(input, output, session) {
       filter(GEOID == clicked_polygon_geoid) %>%
       filter(OCC_GROUP == 'detailed') %>%
       filter(grepl(code, OCC_CODE))
-    
+  
 
-    output$dynamic_subhead <- renderText({
-      area_name <- r_shiny_bls_data_plot$AREA_TITLE[1]
-      #req(input$panel_name) # Prevents blank title if input is empty
-      #input$panel_name
-    })
-    
-    
-    
   output$chart <- renderPlotly({
+    
     
     plotly_empty()
     
@@ -217,8 +210,15 @@ server <- function(input, output, session) {
             textposition='inside',
             showlegend=FALSE,
             insidetextorientation = 'radial')
+    # 
 
   })
+  
+  output$dynamic_h4 <- renderText({
+    area_name <- r_shiny_bls_data_plot$AREA_TITLE[1]
+  })
+  
+  
   })
   }
   
