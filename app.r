@@ -11,7 +11,6 @@ library(plotly)
 r_shiny_bls_data <- readRDS("r_shiny_bls_data.rds")
 occupations_major <- unique(r_shiny_bls_data$OCC_TITLE[r_shiny_bls_data$OCC_GROUP == 'major'])
 
-# --- USER INTERFACE ---
 ui <- page_fluid(
   
   tags$style(HTML("
@@ -85,30 +84,11 @@ server <- function(input, output, session) {
           '&copy; <a href="https://carto.com/attributions">CARTO</a>,',
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         )) %>%
-      setView(lng = -96, lat = 37.8, zoom = 4) # Centers over the US
+      setView(lng = -96, lat = 37.8, zoom = 4) 
   })
   
-  #default plotly
-  r_shiny_bls_data_plot <-
-    r_shiny_bls_data %>%
-    st_drop_geometry() %>%
-    filter(GEOID == '35620') %>%
-    filter(OCC_GROUP == 'detailed') %>%
-    filter(grepl('11-', OCC_CODE))
   
-  output$chart <- renderPlotly({
-    plot_ly(data = r_shiny_bls_data_plot, 
-          labels = ~OCC_TITLE,
-          values = ~TOT_EMP, 
-          texttemplate='%{percent:.1%}',
-          hole=.4,
-          type = 'pie',
-          textposition='inside',
-          showlegend=FALSE,
-          insidetextorientation = 'radial')
-    })
-  
-  #find occupation value
+  #DROP DOWN INPUT
   
   observe({
     selected_metric <- r_shiny_bls_data %>%
@@ -176,9 +156,12 @@ server <- function(input, output, session) {
         position = "bottomright"
       )})
   
-  observeEvent(input$map_shape_click, {
+  
+  ####PLOTLY MAP
+  observeEvent(list(input$map_shape_click, input$metric), {
+
     click <- input$map_shape_click
-    clicked_polygon_geoid = click$id
+    clicked_polygon_geoid = click$id %||% '35620'
 
     #find the occupation code
     code <- r_shiny_bls_data %>%
@@ -198,7 +181,6 @@ server <- function(input, output, session) {
 
   output$chart <- renderPlotly({
     
-    
     plotly_empty()
     
     plot_ly(data = r_shiny_bls_data_plot, 
@@ -209,7 +191,7 @@ server <- function(input, output, session) {
             type = 'pie',
             textposition='inside',
             showlegend=FALSE,
-            insidetextorientation = 'radial')
+            insidetextorientation = 'radial') 
     # 
 
   })
