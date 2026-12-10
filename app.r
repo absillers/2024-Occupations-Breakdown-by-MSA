@@ -54,9 +54,8 @@ ui <- page_fluid(
         choices = c(setNames(unlist(occupations_major), unlist(occupations_major)))
       ),
       
-      tags$h5(textOutput("dynamic_h4")),
-      #tags$h5("title"),
-      #tags$h4(id = "subheading", style = "margin: 5px 0 0 0; font-size: 1em; color: #555;"),
+      tags$h5(textOutput("dynamic_h4"), style = "margin: 50px 0 0 0; font-size: 1em; color: #555;"),
+
       
       plotlyOutput(outputId = "chart", height = "250px"),
       verbatimTextOutput("result"),
@@ -69,7 +68,7 @@ server <- function(input, output, session) {
   
   #base layer
   base_map <- paste0(switch(
-    'CartoDB',
+    'CartoDB.Positron',
     'CartoDB'="https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
     'CartoDB.Positron'="https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png")
     ,'?key=cb1_30r9_1_53870c6197c8ba2546c66893')
@@ -94,15 +93,20 @@ server <- function(input, output, session) {
     selected_metric <- r_shiny_bls_data %>%
       filter(OCC_TITLE == input$metric) %>%
       st_drop_geometry() %>%
-      select(TOT_EMP) %>%
+      select(JOBS_1000) %>%
       unlist() %>%
       as.numeric()
       
       occupation <- input$metric
       
     #Define color palette
+      
+    #cols <- hcl.colors(10, palette = "GnBu")
+    #half_cols <- cols[1:9]
+      
     pal <- colorNumeric(
-      palette = "GnBu",
+      palette = 'GnBu',
+      reverse = FALSE,
       domain = selected_metric
     )
     
@@ -127,11 +131,12 @@ server <- function(input, output, session) {
       clearControls() %>% # Clear older legends
       addPolygons(
         fillColor = ~pal(selected_metric),
-        weight = .5,
-        opacity = 1,
+        weight = .3,
+        opacity = .5,
         color = "gray",
         dashArray = "",
         fillOpacity = .8,
+        
         highlightOptions = highlightOptions(
           weight = 1.3,
           opacity = 1,
@@ -185,7 +190,7 @@ server <- function(input, output, session) {
     
     plot_ly(data = r_shiny_bls_data_plot, 
             labels = ~OCC_TITLE,
-            values = ~TOT_EMP, 
+            values = ~JOBS_1000, 
             texttemplate='%{percent:.1%}',
             hole=.4,
             type = 'pie',
