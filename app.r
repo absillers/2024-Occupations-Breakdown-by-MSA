@@ -17,21 +17,20 @@ ui <- page_fluid(
     #myPanel {
       background-color: white;
       color: black;
+      z-index: 1000;
       opacity: 0.5;
     }
     
      #myPanel:hover {
   opacity: 0.9;
   transition-delay: 0;
+  z-index: 1000;
   }
   ")),
-
-  titlePanel(
-    title = tags$span("Occupation by MSA", style = "font-family: 'Calibri', serif; font-size: 32px;")
-  ),
   
   sidebarLayout(
     
+    #map
     fluidRow(
       tags$style(type = "text/css", "#map {height: calc(100vh - 80px) !important;}"),
       style = "margin-left: 0; margin-right: 0;",
@@ -39,14 +38,18 @@ ui <- page_fluid(
       leafletOutput(outputId = "map")),
     ),
     
+    #side panel
     absolutePanel(
+      style = "background-color: white; padding: 20px; border: 1px solid #ccc;",
+      
+      tags$h4("Jobs per 1,000, by MSA"), "font-family" = "Franklin Gothic",
       
       id = "myPanel",
       class = "panel panel-default",
 
       fixed = TRUE,
-      draggable = TRUE, top = 60, left = 20, right = 'auto', bottom = "auto",
-      width = 330, height = 800,
+      draggable = TRUE, top = 20, left = 20, right = 'auto', bottom = "auto",
+      width = 330, height = 500,
 
       selectInput(
         inputId = "metric",
@@ -55,7 +58,6 @@ ui <- page_fluid(
       ),
       
       tags$h5(textOutput("dynamic_h4"), style = "margin: 50px 0 0 0; font-size: 1em; color: #555;"),
-
       
       plotlyOutput(outputId = "chart", height = "250px"),
       verbatimTextOutput("result"),
@@ -84,10 +86,11 @@ server <- function(input, output, session) {
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         )) %>%
       setView(lng = -96, lat = 37.8, zoom = 4) 
+    
   })
   
   
-  #DROP DOWN INPUT
+  #Drop down input 
   
   observe({
     selected_metric <- r_shiny_bls_data %>%
@@ -100,10 +103,7 @@ server <- function(input, output, session) {
       occupation <- input$metric
       
     #Define color palette
-      
-    #cols <- hcl.colors(10, palette = "GnBu")
-    #half_cols <- cols[1:9]
-      
+
     pal <- colorNumeric(
       palette = 'GnBu',
       reverse = FALSE,
@@ -116,7 +116,7 @@ server <- function(input, output, session) {
         'LABELS'
       } else {
         sprintf(
-          "<strong>%s</strong><br/>%s: %s",
+          "<strong>%s</strong><br/>%s: %s employed per 1,000 jobs",
           r_shiny_bls_data$AREA_TITLE[r_shiny_bls_data$OCC_TITLE == occupation],
           occupation,
           round(selected_metric, 2)) %>%
@@ -148,7 +148,7 @@ server <- function(input, output, session) {
         layerId = ~GEOID,
         label = labels,
         labelOptions = labelOptions(
-          style = list("font-weight" = "normal", padding = "3px 8px"),
+          style = list( "font-family" = "Franklin Gothic", "font-weight" = "normal", padding = "3px 8px"),
           textsize = "15px",
           direction = "auto"
         )
