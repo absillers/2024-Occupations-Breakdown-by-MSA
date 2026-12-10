@@ -46,8 +46,8 @@ ui <- page_fluid(
 
       fixed = TRUE,
       draggable = TRUE, top = 60, left = 20, right = 'auto', bottom = "auto",
-      width = 330, height = "auto",
-      
+      width = 330, height = 800,
+
       selectInput(
         inputId = "metric",
         label = "Select Occupation Group:",
