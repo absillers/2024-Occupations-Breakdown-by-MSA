@@ -8,6 +8,10 @@ library(bslib)
 library(shinyWidgets)
 library(plotly)
 
+# html tag: nothing
+# period: class
+# #: output id/input  id
+
 r_shiny_bls_data <- readRDS("r_shiny_bls_data.rds")
 occupations_major <- unique(r_shiny_bls_data$OCC_TITLE[r_shiny_bls_data$OCC_GROUP == 'major'])
 
@@ -16,45 +20,17 @@ ui <- page_fluid(
   tags$head(
     tags$link(rel = "stylesheet", type = "text/css", href = "styles.css")
   ),
-  
-  #   tags$style(HTML("
-  #   #myPanel {
-  #     background-color: white;
-  #     color: black;
-  #     z-index: 1000;
-  #     opacity: 0.5;
-  #     font-family: 'Franklin Gothic';
-  # 
-  #   }
-  #    #myPanel:hover {
-  # opacity: 0.9;
-  # transition-delay: 0;
-  # z-index: 1000;
-  # ")),
-  
+
   sidebarLayout(
     fluidRow(
-      tags$style(type = "text/css", "#map {
-                          height: calc(100vh - 80px) !important;
-                          };
-                          
-                          .leaflet .legend {
-                          font-family: 'Franklin Gothic', monospace;
-                          font-size: 14px;
-                          };
-                          
-                 margin-left: 0; margin-right: 0'"),
-      column(width=12, style = "padding-left: 0; padding-right: 0;",
+      column(width=12, class = 'card-col',
       leafletOutput(outputId = "map")),
     ),
     
     #side panel
     absolutePanel(   
       class = "myPanel",
-      #style = "background-color: white; padding: 20px; border: 1px solid #ccc;",
       h4("Jobs per 1,000, by MSA"),
-      #id = "myPanel",
-      #class = "panel panel-default",
       fixed = TRUE,
       draggable = TRUE, top = 20, left = 20, right = 'auto', bottom = "auto",
       width = 330, height = 500,

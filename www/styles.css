@@ -1,9 +1,9 @@
 
 
- .h4 {
-    color: green;
+ h4{
+    font-size: 14px
  }
- 
+  
 .myPanel {
       background-color: white;
       color: black;
@@ -17,6 +17,17 @@
   transition-delay: 0;
   z-index: 1000;
 }
+
+.card-col{
+  padding-left: 100; padding-right: 0;
+}
+
+#map { 
+  height: calc(100vh - 80px) !important;
+  margin-left: 0; 
+  margin-right: 0;
+}
+
 
  .leaflet.legend {
                           font-family: 'Franklin Gothic', monospace;
