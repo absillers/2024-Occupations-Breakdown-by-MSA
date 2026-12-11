@@ -69,7 +69,7 @@ server <- function(input, output, session) {
           '&copy; <a href="https://carto.com/attributions">CARTO</a>,',
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         )) %>%
-      setView(lng = -96, lat = 37.8, zoom = 4) 
+      setView(lng = -105, lat = 39.7, zoom = 4) 
     
   })
   
