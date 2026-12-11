@@ -12,8 +12,9 @@ r_shiny_bls_data <- readRDS("r_shiny_bls_data.rds")
 occupations_major <- unique(r_shiny_bls_data$OCC_TITLE[r_shiny_bls_data$OCC_GROUP == 'major'])
 
 ui <- page_fluid(
+
   tags$head(
-    tags$link(rel = "stylesheet", type = "text/css", href = "styles.css")
+    tags$link(rel = "stylesheet", type = "text/css", href = "www/styles.css")
   ),
   
   #   tags$style(HTML("
@@ -30,10 +31,8 @@ ui <- page_fluid(
   # transition-delay: 0;
   # z-index: 1000;
   # ")),
-
   
   sidebarLayout(
-    #map
     fluidRow(
       tags$style(type = "text/css", "#map {
                           height: calc(100vh - 80px) !important;
@@ -50,13 +49,12 @@ ui <- page_fluid(
     ),
     
     #side panel
-    absolutePanel(
-      style = "background-color: white; padding: 20px; border: 1px solid #ccc;",
+    absolutePanel(   
+      class = "myPanel",
+      #style = "background-color: white; padding: 20px; border: 1px solid #ccc;",
       h4("Jobs per 1,000, by MSA"),
-      
-      id = "myPanel",
-      class = "panel panel-default",
-
+      #id = "myPanel",
+      #class = "panel panel-default",
       fixed = TRUE,
       draggable = TRUE, top = 20, left = 20, right = 'auto', bottom = "auto",
       width = 330, height = 500,

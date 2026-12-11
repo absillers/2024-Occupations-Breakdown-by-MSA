@@ -1,16 +1,24 @@
 
 
-myPanel {
+ .h5 {
+    color: green;
+ }
+ 
+.myPanel {
       background-color: white;
       color: black;
       z-index: 1000;
       opacity: 0.5;
       font-family: 'Franklin Gothic';
-      
     }
 
-myPanel:hover {
+.myPanel:hover {
   opacity: 0.9;
   transition-delay: 0;
   z-index: 1000;
 }
+
+ .leaflet.legend {
+                          font-family: 'Franklin Gothic', monospace;
+                          font-size: 14px;
+                          };
