@@ -12,28 +12,39 @@ r_shiny_bls_data <- readRDS("r_shiny_bls_data.rds")
 occupations_major <- unique(r_shiny_bls_data$OCC_TITLE[r_shiny_bls_data$OCC_GROUP == 'major'])
 
 ui <- page_fluid(
+  tags$head(
+    tags$link(rel = "stylesheet", type = "text/css", href = "styles.css")
+  ),
   
-  tags$style(HTML("
-    #myPanel {
-      background-color: white;
-      color: black;
-      z-index: 1000;
-      opacity: 0.5;
-    }
-    
-     #myPanel:hover {
-  opacity: 0.9;
-  transition-delay: 0;
-  z-index: 1000;
-  }
-  ")),
+  #   tags$style(HTML("
+  #   #myPanel {
+  #     background-color: white;
+  #     color: black;
+  #     z-index: 1000;
+  #     opacity: 0.5;
+  #     font-family: 'Franklin Gothic';
+  # 
+  #   }
+  #    #myPanel:hover {
+  # opacity: 0.9;
+  # transition-delay: 0;
+  # z-index: 1000;
+  # ")),
+
   
   sidebarLayout(
-    
     #map
     fluidRow(
-      tags$style(type = "text/css", "#map {height: calc(100vh - 80px) !important;}"),
-      style = "margin-left: 0; margin-right: 0;",
+      tags$style(type = "text/css", "#map {
+                          height: calc(100vh - 80px) !important;
+                          };
+                          
+                          .leaflet .legend {
+                          font-family: 'Franklin Gothic', monospace;
+                          font-size: 14px;
+                          };
+                          
+                 margin-left: 0; margin-right: 0'"),
       column(width=12, style = "padding-left: 0; padding-right: 0;",
       leafletOutput(outputId = "map")),
     ),
@@ -41,8 +52,7 @@ ui <- page_fluid(
     #side panel
     absolutePanel(
       style = "background-color: white; padding: 20px; border: 1px solid #ccc;",
-      
-      tags$h4("Jobs per 1,000, by MSA"), "font-family" = "Franklin Gothic",
+      h4("Jobs per 1,000, by MSA"),
       
       id = "myPanel",
       class = "panel panel-default",
@@ -57,7 +67,7 @@ ui <- page_fluid(
         choices = c(setNames(unlist(occupations_major), unlist(occupations_major)))
       ),
       
-      tags$h5(textOutput("dynamic_h4"), style = "margin: 50px 0 0 0; font-size: 1em; color: #555;"),
+      h5(textOutput("dynamic_h4")),
       
       plotlyOutput(outputId = "chart", height = "250px"),
       verbatimTextOutput("result"),
@@ -158,7 +168,7 @@ server <- function(input, output, session) {
         values = ~selected_metric %>% na.omit(),
         opacity = 0.7,
         title = input$metric,
-        position = "bottomright"
+        position = "bottomright",
       )})
   
   
