@@ -14,7 +14,7 @@ occupations_major <- unique(r_shiny_bls_data$OCC_TITLE[r_shiny_bls_data$OCC_GROU
 ui <- page_fluid(
 
   tags$head(
-    tags$link(rel = "stylesheet", type = "text/css", href = "www/styles.css")
+    tags$link(rel = "stylesheet", type = "text/css", href = "styles.css")
   ),
   
   #   tags$style(HTML("
