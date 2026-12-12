@@ -43,7 +43,7 @@ ui <- page_fluid(
       
       h5(textOutput("dynamic_h4")),
       
-      plotlyOutput(outputId = "chart", height = "250px"),
+      plotlyOutput(outputId = "chart", height = "250px", width = "80%"),
       verbatimTextOutput("result"),
       verbatimTextOutput("click_info")),
   )
