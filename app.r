@@ -31,7 +31,7 @@ ui <- page_fluid(
     absolutePanel(   
       class = "myPanel",
       fixed = TRUE,
-      draggable = TRUE, top = 20, left = 20, right = 'auto', bottom = "auto",
+      draggable = TRUE, top = 14, left = 62, right = 'auto', bottom = "auto",
       width = 330, height = 500,
       
       h3("Jobs per 1,000, by MSA"),
