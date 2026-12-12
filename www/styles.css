@@ -1,13 +1,19 @@
 
 
-h4{
+h3{
     font-size: 26px;
+    text-align: left;
+    padding-top: 10px;
  }
  
-h5{
-    font-size: 14px;
+h4{
+    font-size: 18px;
     text-align: center;
  }
+h5{
+  font-size:12px;
+  margin-bottom: 20px;
+}
   
 .myPanel {
       background-color: white;
@@ -25,6 +31,10 @@ h5{
 
 .card-col{
   padding-left: 100; padding-right: 0;
+}
+
+#metric { 
+margin-bottom: 100px;
 }
 
 #map { 

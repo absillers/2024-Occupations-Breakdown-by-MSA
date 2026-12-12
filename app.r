@@ -30,10 +30,13 @@ ui <- page_fluid(
     #side panel
     absolutePanel(   
       class = "myPanel",
-      h4("Jobs per 1,000, by MSA"),
       fixed = TRUE,
       draggable = TRUE, top = 20, left = 20, right = 'auto', bottom = "auto",
       width = 330, height = 500,
+      
+      h3("Jobs per 1,000, by MSA"),
+      h5("Employment per 1,000 jobs is a ratio showing how many people in each occupation/occupation group work per 1,000 total jobs in the same metropolitican statistical area."),
+      
 
       selectInput(
         inputId = "metric",
@@ -41,7 +44,9 @@ ui <- page_fluid(
         choices = c(setNames(unlist(occupations_major), unlist(occupations_major)))
       ),
       
-      h5(textOutput("dynamic_h4")),
+
+      
+      h4(textOutput("dynamic_h4")),
       
       plotlyOutput(outputId = "chart", height = "250px", width = "80%"),
       verbatimTextOutput("result"),
