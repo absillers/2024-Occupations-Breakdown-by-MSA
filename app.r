@@ -154,9 +154,6 @@ server <- function(input, output, session) {
   ####PLOTLY MAP
   observeEvent(list(input$map_shape_click, input$metric), {
     # 
-    plotly_pal <- c('#041939', '#072A5F', "#08306B", '#08519C','#1E6CB1','#3987C0','#58A0CE',
-    '#7DB7DA','#A5CDE3','#C6DBEF','#DAE8F6')
-
     click <- input$map_shape_click
     clicked_polygon_geoid = click$id %||% '35620'
 
@@ -174,8 +171,9 @@ server <- function(input, output, session) {
       filter(GEOID == clicked_polygon_geoid) %>%
       filter(OCC_GROUP == 'detailed') %>%
       filter(grepl(code, OCC_CODE))
-  
-
+    
+    palette <- colorRampPalette(c("#072A5F", "#DAE8F6"))(length(unique(r_shiny_bls_data_plot$JOBS_1000)))
+    
   output$chart <- renderPlotly({
     
     plotly_empty()
@@ -186,10 +184,8 @@ server <- function(input, output, session) {
             texttemplate='%{percent:.1%}',
             hole=.4,
             type = 'pie',
-            markers = list(
-              colors = plotly_pal,
-              line = list(color="#FFFFFF", width=1.5)
-            ),
+            marker = list(colors = palette,
+                          line = list(color = "#FFFFFF, width = 2")),
             textposition='inside',
             showlegend=FALSE,
             insidetextorientation = 'radial') 
