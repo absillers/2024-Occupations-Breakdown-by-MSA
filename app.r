@@ -170,21 +170,22 @@ server <- function(input, output, session) {
       st_drop_geometry() %>%
       filter(GEOID == clicked_polygon_geoid) %>%
       filter(OCC_GROUP == 'detailed') %>%
-      filter(grepl(code, OCC_CODE))
-    
-    palette <- colorRampPalette(c("#072A5F", "#DAE8F6"))(length(unique(r_shiny_bls_data_plot$JOBS_1000)))
+      filter(grepl(code, OCC_CODE)) %>%
+      order(TOT_EMP)
     
   output$chart <- renderPlotly({
     
+    palette <- colorRampPalette(c("#072A5F", "#DAE8F6"))(nrow(r_shiny_bls_data_plot))
+
     plotly_empty()
     
     plot_ly(data = r_shiny_bls_data_plot, 
             labels = ~OCC_TITLE,
-            values = ~JOBS_1000, 
+            values = ~TOT_EMP, 
             texttemplate='%{percent:.1%}',
             hole=.4,
             type = 'pie',
-            marker = list(colors = palette,
+            marker = list(colors = ~palette,
                           line = list(color = "#FFFFFF, width = 2")),
             textposition='inside',
             showlegend=FALSE,
