@@ -171,12 +171,13 @@ server <- function(input, output, session) {
       filter(GEOID == clicked_polygon_geoid) %>%
       filter(OCC_GROUP == 'detailed') %>%
       filter(grepl(code, OCC_CODE)) %>%
-      order(TOT_EMP)
+      arrange(TOT_EMP)
+      
+    pal_func <- colorRampPalette(c("#072A5F", "#DAE8F6"))(nrow(r_shiny_bls_data_plot))
+    r_shiny_bls_data_plot$color <- pal_func
     
   output$chart <- renderPlotly({
     
-    palette <- colorRampPalette(c("#072A5F", "#DAE8F6"))(nrow(r_shiny_bls_data_plot))
-
     plotly_empty()
     
     plot_ly(data = r_shiny_bls_data_plot, 
@@ -185,7 +186,7 @@ server <- function(input, output, session) {
             texttemplate='%{percent:.1%}',
             hole=.4,
             type = 'pie',
-            marker = list(colors = ~palette,
+            marker = list(colors = ~color,
                           line = list(color = "#FFFFFF, width = 2")),
             textposition='inside',
             showlegend=FALSE,
