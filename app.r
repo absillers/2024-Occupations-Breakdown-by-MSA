@@ -172,9 +172,12 @@ server <- function(input, output, session) {
       filter(OCC_GROUP == 'detailed') %>%
       filter(grepl(code, OCC_CODE)) %>%
       arrange(TOT_EMP)
+    
+    ###FIX THIS
       
     pal_func <- colorRampPalette(c("#072A5F", "#DAE8F6"))(nrow(r_shiny_bls_data_plot))
     r_shiny_bls_data_plot$color <- pal_func
+    print(r_shiny_bls_data_plot)
     
   output$chart <- renderPlotly({
     
@@ -183,7 +186,9 @@ server <- function(input, output, session) {
     plot_ly(data = r_shiny_bls_data_plot, 
             labels = ~OCC_TITLE,
             values = ~TOT_EMP, 
-            texttemplate='%{percent:.1%}',
+            #texttemplate='%{percent:.1%}',
+            texttemplate='%{percent}', #without hovering
+            hovertemplate=~color,
             hole=.4,
             type = 'pie',
             marker = list(colors = ~color,
